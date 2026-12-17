@@ -43,7 +43,7 @@ public class SecurityConfiguration {
                 .requestMatchers("/categories/**").hasRole(Role.ADMIN.name())
                 .requestMatchers("/requesters/**").hasRole(Role.REQUESTER.name())
                 .requestMatchers(HttpMethod.PATCH, "/technicals/calleds/**").hasRole(Role.TECHNICAL.name())
-                .requestMatchers("/technicals/**").hasRole(Role.ADMIN.name())
+                .requestMatchers("/technicals/**").hasRole(Role.TECHNICAL.name())
                 .requestMatchers(HttpMethod.POST, "/calleds/*/interactions").hasAnyRole(Role.REQUESTER.name(), Role.TECHNICAL.name())
                 .requestMatchers(HttpMethod.GET, "/calleds/**").hasAnyRole(Role.ADMIN.name(), Role.REQUESTER.name(), Role.TECHNICAL.name())
                 .requestMatchers(HttpMethod.GET, "/users/me").authenticated()

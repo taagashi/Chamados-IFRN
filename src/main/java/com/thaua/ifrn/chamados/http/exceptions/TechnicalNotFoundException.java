@@ -6,6 +6,6 @@ public class TechnicalNotFoundException extends RuntimeException {
     }
 
     public TechnicalNotFoundException() {
-        super("Tecnico não foi encontrado");
+        super("Técnico não foi encontrado");
     }
 }
