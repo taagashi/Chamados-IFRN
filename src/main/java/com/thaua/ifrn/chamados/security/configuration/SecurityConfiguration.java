@@ -4,6 +4,7 @@ import com.thaua.ifrn.chamados.business.services.MyUserDetailsService;
 import com.thaua.ifrn.chamados.domain.enums.Role;
 import com.thaua.ifrn.chamados.security.filters.AuthFilter;
 import lombok.RequiredArgsConstructor;
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -31,13 +32,22 @@ public class SecurityConfiguration {
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .addFilterBefore(this.authFilter, UsernamePasswordAuthenticationFilter.class)
         .authorizeHttpRequests( authorize -> authorize
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/swagger/**", "/swagger-ui/**", "/v3/**").permitAll()
                 .requestMatchers("/auth/register/technical").hasRole(Role.ADMIN.name())
-                .requestMatchers("/auth/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login").permitAll()
                 .requestMatchers("/server/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/sectors/**").authenticated()
                 .requestMatchers("/sectors/**").hasRole(Role.ADMIN.name())
-                .anyRequest().authenticated()
+                .requestMatchers(HttpMethod.GET, "/categories/**").authenticated()
+                .requestMatchers("/categories/**").hasRole(Role.ADMIN.name())
+                .requestMatchers("/requesters/**").hasRole(Role.REQUESTER.name())
+                .requestMatchers(HttpMethod.PATCH, "/technicals/calleds/**").hasRole(Role.TECHNICAL.name())
+                .requestMatchers("/technicals/**").hasRole(Role.ADMIN.name())
+                .requestMatchers(HttpMethod.POST, "/calleds/*/interactions").hasAnyRole(Role.REQUESTER.name(), Role.TECHNICAL.name())
+                .requestMatchers(HttpMethod.GET, "/calleds/**").hasAnyRole(Role.ADMIN.name(), Role.REQUESTER.name(), Role.TECHNICAL.name())
+                .requestMatchers(HttpMethod.GET, "/users/me").authenticated()
+                .anyRequest().denyAll()
         )
         .build();
     }

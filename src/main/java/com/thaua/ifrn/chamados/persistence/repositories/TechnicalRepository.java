@@ -8,4 +8,5 @@ import java.util.UUID;
 
 @Repository
 public interface TechnicalRepository extends JpaRepository<TechnicalEntity, UUID> {
+    boolean existsBySectorId(UUID sectorId);
 }

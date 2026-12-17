@@ -49,4 +49,10 @@ public class CategoryController {
         return ResponseEntity.ok(this.categoryService.update(categoryId, request));
     }
 
+
+    @DeleteMapping("/{categoryId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID categoryId) {
+        categoryService.delete(categoryId);
+        return ResponseEntity.noContent().build();
+    }
 }

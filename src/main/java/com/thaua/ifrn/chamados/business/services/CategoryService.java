@@ -8,17 +8,21 @@ import com.thaua.ifrn.chamados.http.exceptions.SectorNotFoundException;
 import com.thaua.ifrn.chamados.persistence.entities.CategoryEntity;
 import com.thaua.ifrn.chamados.persistence.entities.SectorEntity;
 import com.thaua.ifrn.chamados.persistence.mappers.CategoryMapper;
+import com.thaua.ifrn.chamados.persistence.repositories.CalledRepository;
 import com.thaua.ifrn.chamados.persistence.repositories.CategoryRepository;
 import com.thaua.ifrn.chamados.persistence.repositories.SectorRepository;
 import jakarta.persistence.criteria.Join;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.BeanRegistry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +30,7 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final SectorRepository sectorRepository;
     private final CategoryMapper categoryMapper;
+    private final CalledRepository calledRepository;
 
     public CategoryResponse create(CreateCategoryRequest request) {
         SectorEntity sectorFound = this.sectorRepository.findById(request.sectorId())
@@ -105,5 +110,14 @@ public class CategoryService {
         }
 
         return this.categoryMapper.map(this.categoryRepository.save(categoryFound));
+    }
+
+    @Transactional
+    public void delete(UUID categoryId) {
+        CategoryEntity entity = categoryRepository.findById(categoryId).orElseThrow(CategoryNotFoundException::new);
+        if (calledRepository.existsByCategoryId(categoryId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível excluir um registro com vínculos existentes");
+        }
+        categoryRepository.delete(entity);
     }
 }

@@ -34,12 +34,13 @@ public class CalledController {
     }
 
     @GetMapping("/{calledId}")
-    public ResponseEntity<CalledWithInteractionsResponse> fetch(@PathVariable UUID calledId) {
-        return ResponseEntity.ok(this.calledService.fetch(calledId));
+    public ResponseEntity<CalledWithInteractionsResponse> fetch(@AuthenticationPrincipal UserEntity currentUser, @PathVariable UUID calledId) {
+        return ResponseEntity.ok(this.calledService.fetch(currentUser, calledId));
     }
 
     @GetMapping
     public ResponseEntity<Page<CalledResponse>> list(
+            @AuthenticationPrincipal UserEntity currentUser,
             @ParameterObject @PageableDefault Pageable pageable,
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String description,
@@ -51,14 +52,15 @@ public class CalledController {
             @RequestParam(required = false) String technical,
             @RequestParam(required = false) String category
     ) {
-        return ResponseEntity.ok(this.calledService.list(pageable, title, description, place, priority, status, solution, requester, technical, category));
+        return ResponseEntity.ok(this.calledService.list(currentUser, pageable, title, description, place, priority, status, solution, requester, technical, category));
     }
 
     @GetMapping("/users/{userId}")
     public ResponseEntity<Page<CalledResponse>> listByUser(
+            @AuthenticationPrincipal UserEntity currentUser,
             @PathVariable UUID userId,
             @ParameterObject @PageableDefault Pageable pageable
     ) {
-        return ResponseEntity.ok(this.calledService.listByUser(userId, pageable));
+        return ResponseEntity.ok(this.calledService.listByUser(currentUser, userId, pageable));
     }
 }

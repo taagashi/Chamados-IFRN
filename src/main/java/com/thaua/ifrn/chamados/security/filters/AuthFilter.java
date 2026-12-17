@@ -1,7 +1,9 @@
 package com.thaua.ifrn.chamados.security.filters;
 
 import com.thaua.ifrn.chamados.business.services.TokenService;
+import com.thaua.ifrn.chamados.http.exceptions.UserNotFoundException;
 import com.thaua.ifrn.chamados.persistence.entities.UserEntity;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,20 +25,22 @@ public class AuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authorization = request.getHeader("Authorization");
-        String token = null;
-        String email = null;
-
-        if (authorization != null && authorization.startsWith("Bearer")) {
-            token = authorization.substring(7);
-            email = tokenService.extractEmail(token);
-        }
-
-        if (token != null && email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserEntity userFound = this.tokenService.findUserByToken(token);
-
-            Authentication authenticatedUser = new UsernamePasswordAuthenticationToken(userFound, null, userFound.getAuthorities());
-            SecurityContextHolder.getContext().setAuthentication(authenticatedUser);
-
+        if (authorization != null && authorization.startsWith("Bearer ")
+                && SecurityContextHolder.getContext().getAuthentication() == null) {
+            try {
+                String token = authorization.substring(7);
+                if (tokenService.extractEmail(token) == null) {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                    return;
+                }
+                UserEntity userFound = tokenService.findUserByToken(token);
+                Authentication authenticatedUser = new UsernamePasswordAuthenticationToken(userFound, null, userFound.getAuthorities());
+                SecurityContextHolder.getContext().setAuthentication(authenticatedUser);
+            } catch (JwtException | IllegalArgumentException | UserNotFoundException exception) {
+                SecurityContextHolder.clearContext();
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
         }
 
         filterChain.doFilter(request, response);

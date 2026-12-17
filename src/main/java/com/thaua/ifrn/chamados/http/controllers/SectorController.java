@@ -46,4 +46,10 @@ public class SectorController {
     public ResponseEntity<SectorResponse> update(@PathVariable UUID sectorId, @RequestBody UpdateSectorRequest request) {
         return ResponseEntity.ok(this.sectorService.update(sectorId, request));
     }
+
+    @DeleteMapping("/{sectorId}")
+    public ResponseEntity<Void> delete(@PathVariable UUID sectorId) {
+        sectorService.delete(sectorId);
+        return ResponseEntity.noContent().build();
+    }
 }
